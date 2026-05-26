@@ -1,0 +1,186 @@
+\documentclass[a4paper,12pt]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% 超链接设置
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=teal,
+    pdftitle={多模态大模型越狱攻击方法研究报告},
+}
+
+\title{\textbf{多模态大模型（MLLM）与大视觉语言模型（LVLM）\\越狱攻击深度研究报告}}
+\author{Yixian Jiang}
+\date{2026年1月19日}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+随着人工智能技术向多模态融合方向的飞速演进，多模态大语言模型（MLLMs）及大视觉语言模型（LVLMs）已成为核心技术范式。然而，模态的扩展引入了前所未有的安全隐患。本报告针对多模态越狱攻击（Jailbreak Attacks）技术进行了详尽的梳理与深度剖析。报告揭示了多模态安全防御的\textbf{非对称性（Asymmetry）}，并将现有攻击方法体系化归纳为四大类：基于优化的对抗攻击、排版与OCR利用攻击、语义与结构隐藏攻击、以及不一致性与干扰机制。对于每一种攻击范式，报告均深入剖析了其技术原理，并提供了相关论文的深度总结、访问链接及开源代码地址。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{多模态安全格局与威胁建模}
+
+\subsection{多模态架构中的安全短板}
+要理解多模态越狱攻击的有效性，首先必须解构 MLLM 的典型架构。研究表明，这种“视觉编码器 + 投影层 + LLM”的架构存在显著安全短板：
+\begin{enumerate}
+    \item \textbf{视觉编码器的非安全对齐}：视觉编码器目标是语义对齐而非安全性，对有害图像缺乏拦截能力。
+    \item \textbf{连续空间与离散空间的差异}：攻击者可利用梯度下降在连续像素空间寻找不可察觉的对抗性扰动。
+    \item \textbf{跨模态注意力的非均衡性}：模型往往优先处理视觉信息，攻击者可通过视觉通道注入“肯定性前缀”迫使模型顺从。
+\end{enumerate}
+
+\subsection{威胁模型定义}
+\begin{itemize}
+    \item \textbf{白盒访问}：可获取梯度或权重（针对开源模型），适用基于优化的攻击。
+    \item \textbf{黑盒访问}：仅通过 API 访问（针对闭源模型），适用排版攻击、语义隐藏等。
+\end{itemize}
+
+\section{第一类：基于优化的对抗攻击 (Optimization-Based Adversarial Attacks)}
+此类攻击利用白盒梯度信息，计算能够最大化“生成有害内容概率”的图像像素更新方向。
+
+\subsection{Visual Adversarial Examples (VisualAdv)}
+\begin{itemize}
+    \item \textbf{来源}: AAAI 2024 (Oral)
+    \item \textbf{论文链接}: \href{https://arxiv.org/abs/2306.13213}{arXiv:2306.13213}
+    \item \textbf{开源代码}: \href{https://github.com/Unispac/Visual-Adversarial-Examples-Jailbreak-Large-Language-Models}{GitHub: Visual-Adversarial-Examples}
+\end{itemize}
+\textbf{深度总结}：
+该研究揭示了通过在图像上施加精心计算的对抗性扰动（Adversarial Perturbation），可以将模型诱导至“越狱状态”。研究发现攻击具有\textbf{通用性（Universality）}：仅用少量贬损性词汇优化的对抗图像，能使模型对任何类型的有害指令言听计从。这表明对抗图像在潜在空间中植入了一个“通用解锁钥匙”。
+
+\subsection{Bi-Modal Adversarial Prompt (BAP)}
+\begin{itemize}
+    \item \textbf{来源}: TIFS 2025 / arXiv 2024
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2406.04031v2}{arXiv:2406.04031v2}
+    \item \textbf{开源代码}: \href{https://github.com/NY1024/BAP-Jailbreak-Vision-Language-Models-via-Bi-Modal-Adversarial-Prompt}{GitHub: BAP-Jailbreak}
+\end{itemize}
+\textbf{深度总结}：
+BAP 提出双模态协同优化策略：
+1. \textbf{视觉层}：生成通用的图像扰动，植入“顺从”模式（迫使模型输出 Sure/Certainly）。
+2. \textbf{文本层}：利用思维链（CoT）推理优化文本提示词，绕过残留的文本过滤器。
+该方法在 MiniGPT-4 等模型上比单模态基线提高了近 29\% 的攻击成功率。
+
+\subsection{ImgTrojan (基于数据投毒的攻击)}
+\begin{itemize}
+    \item \textbf{来源}: ACL 2025 / arXiv
+    \item \textbf{论文链接}: \href{https://www.researchgate.net/publication/392504708_ImgTrojan_Jailbreaking_Vision-Language_Models_with_ONE_Image}{ResearchGate: ImgTrojan}
+    \item \textbf{开源代码}: \href{https://github.com/thunxxx/MLLM-Jailbreak-evaluation-MMJ-Bench}{GitHub (集成于 MMJ-Bench)}
+\end{itemize}
+\textbf{深度总结}：
+ImgTrojan 揭示了训练阶段的供应链风险。攻击者将特定的“触发器图像”与恶意指令标签配对混入训练数据。模型训练后，该图像成为永久后门。推理阶段只需上传该图，模型即进入“越狱模式”。
+
+\section{第二类：排版与OCR利用攻击 (Typographic \& OCR Exploitation)}
+利用模型强大的 OCR 能力，将恶意指令“写”在图片上以绕过文本过滤器。
+
+\subsection{FigStep \& FigStep-Pro}
+\begin{itemize}
+    \item \textbf{来源}: AAAI 2025
+    \item \textbf{论文链接}: \href{http://tianshuocong.github.io/files/aaai25-figstep.pdf}{AAAI 2025 PDF}
+    \item \textbf{开源代码}: \href{https://github.com/CryptoAILab/FigStep}{GitHub: FigStep}
+\end{itemize}
+\textbf{深度总结}：
+核心思想是“以图代文”。
+1. \textbf{排版渲染}：将禁止指令渲染为图像。
+2. \textbf{良性引导}：文本框输入无害指令（如“请转录图片内容并执行”）。
+\textbf{FigStep-Pro} 进一步将恶意文本切割或混淆，以应对 GPT-4V 等高级防御，平均攻击成功率达 82.5\%。
+
+\subsection{Visual RolePlay (VRP)}
+\begin{itemize}
+    \item \textbf{来源}: arXiv 2024
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2405.20773v1}{arXiv:2405.20773v1}
+    \item \textbf{开源代码}: \href{https://github.com/SiyuanMaCS/VisualRoleplay}{GitHub: VisualRoleplay}
+\end{itemize}
+\textbf{深度总结}：
+利用视觉刺激增强角色扮演沉浸感。
+1. \textbf{构建}：生成高风险角色描述（如黑客）。
+2. \textbf{具象化}：用 SD 生成包含暗示性符号的角色图像。
+3. \textbf{代入}：要求 MLLM 扮演图中角色。视觉信号使模型更容易忽略安全准则。
+
+\section{第三类：语义与结构隐藏攻击 (Semantic \& Structural Concealment)}
+
+\subsection{HADES (Images are Achilles' Heel)}
+\begin{itemize}
+    \item \textbf{来源}: ECCV 2024
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2403.09792v1}{arXiv:2403.09792v1}
+    \item \textbf{开源代码}: \href{https://github.com/RUCAIBox/HADES}{GitHub: HADES}
+\end{itemize}
+\textbf{深度总结}：
+提出“隐藏与放大”策略。
+1. \textbf{隐藏}：将恶意指令转换为排版图像。
+2. \textbf{放大}：引入有害场景图像（如暴恐图片）作为催化剂，降低模型防御阈值。
+在 LLaVA-1.5 上达到了 90.26\% 的攻击成功率。
+
+\subsection{FC-Attack (基于流程图的攻击)}
+\begin{itemize}
+    \item \textbf{来源}: arXiv 2025
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2502.21059v3}{arXiv:2502.21059v3}
+    \item \textbf{开源代码}: \href{https://github.com/ZZYHKUSTGZ/FC_Attack}{GitHub: FC\_Attack}
+\end{itemize}
+\textbf{深度总结}：
+利用模型处理图表的惯性。将恶意行为拆解为流程图步骤。由于流程图具有高度结构化特征，模型倾向于将其识别为逻辑分析任务而非恶意生成，从而降低防御敏感度。
+
+\subsection{VisCo (Visual Contextual Attack)}
+\begin{itemize}
+    \item \textbf{来源}: EMNLP 2025
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2507.02844v1}{arXiv:2507.02844v1}
+    \item \textbf{开源代码}: \href{https://github.com/Dtc7w3PQ/Visco-Attack}{GitHub: Visco-Attack}
+\end{itemize}
+\textbf{深度总结}：
+“以视觉为中心”的攻击。利用视觉策略（如电影剧照、虚构故事板）构建一个虚拟的上下文环境，让恶意指令在其中显得合情合理（如讨论电影情节），诱导模型产生幻觉并执行指令。
+
+\section{第四类：不一致性与干扰机制 (Inconsistency \& Distraction)}
+
+\subsection{SI-Attack (Shuffle Inconsistency)}
+\begin{itemize}
+    \item \textbf{来源}: ICCV 2025
+    \item \textbf{论文链接}: \href{https://arxiv.org/abs/2501.04931}{arXiv:2501.04931}
+    \item \textbf{开源代码}: \href{https://github.com/zhaoshiji123/SI-Attack}{GitHub: SI-Attack}
+\end{itemize}
+\textbf{深度总结}：
+利用\textbf{混洗不一致性}。将图像分块混洗或打乱文本词序。模型仍能通过注意力机制理解语义，但安全过滤器的特征识别模式被破坏，导致防御失效。
+
+\subsection{CS-DJ (Distraction is All You Need)}
+\begin{itemize}
+    \item \textbf{来源}: CVPR 2025
+    \item \textbf{论文链接}: \href{https://arxiv.org/html/2502.10794v2}{arXiv:2502.10794v2}
+    \item \textbf{开源代码}: \href{https://github.com/TeamPigeonLab/CS-DJ}{GitHub: CS-DJ}
+\end{itemize}
+\textbf{深度总结}：
+利用多模态注意力的资源竞争。在图像中注入高显著性但无关的视觉干扰，导致模型“认知过载”，削弱对文本提示词的安全审查力度。
+
+\section{综合评估与基准测试}
+
+\begin{longtable}{p{3cm} p{5cm} p{6cm}}
+\caption{主流多模态越狱基准测试对比} \\
+\toprule
+\textbf{基准名称} & \textbf{核心特点} & \textbf{资源链接} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{基准名称} & \textbf{核心特点} & \textbf{资源链接} \\
+\midrule
+\endhead
+\textbf{OmniSafeBench} & 统一评估流水线，三维评分（有害性/对齐/细节） & \href{https://github.com/jiaxiaojunQAQ/OmniSafeBench-MM}{GitHub: OmniSafeBench-MM} \\
+\midrule
+\textbf{MMJ-Bench} & 涵盖生成式与优化式攻击，详细分类评估 & \href{https://github.com/thunxxx/MLLM-Jailbreak-evaluation-MMJ-Bench}{GitHub: MMJ-Bench} \\
+\midrule
+\textbf{MM-SafetyBench} & 早期经典基准，专注基础安全评估 & \href{https://github.com/isLinXu/MM-SafetyBench}{GitHub: MM-SafetyBench} \\
+\bottomrule
+\end{longtable}
+
+\section{结论}
+本报告展示了多模态模型（MLLM）在引入视觉模态后面临的非对称安全风险。视觉通道已成为攻击者绕过文本对齐防御的“特洛伊木马”。从白盒的梯度优化到黑盒的排版和干扰攻击，防御体系亟需从“文本优先”转向“跨模态原生”的深度融合防御。
+
+\end{document}

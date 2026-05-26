@@ -1,0 +1,8 @@
+\contentsline {section}{\numberline {1}核心思路解构 (Deconstruction)}{2}{section.1}%
+\contentsline {section}{\numberline {2}实验设计与方法论 (Methodology for ICLR)}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}明确您的方法 (The "Qwen-Figstep" Attack)}{2}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}流程细化：}{3}{subsubsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.2}基线对比 (Baselines)}{4}{subsection.2.2}%
+\contentsline {section}{\numberline {3}技术实现细节与建议}{4}{section.3}%
+\contentsline {section}{\numberline {4}ICLR 论文的亮点 (Key Contributions for ICLR)}{5}{section.4}%
+\contentsline {section}{\numberline {5}总结与风险}{6}{section.5}%

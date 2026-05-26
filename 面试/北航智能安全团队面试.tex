@@ -1,0 +1,210 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- 基本宏包 ---
+\usepackage[UTF8]{ctex} % 中文支持核心宏包
+\usepackage[a4paper, left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry} % 页面布局
+\usepackage{amsmath, amssymb} % 数学公式
+\usepackage{graphicx} % 插入图片
+\usepackage{enumitem} % 列表环境自定义
+\usepackage{setspace} % 设置行间距
+\usepackage{hyperref} % 超链接
+\usepackage{xcolor}   % 颜色支持
+
+% --- 格式美化 ---
+% 设置链接颜色
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={面试准备指南},
+    pdfpagemode=FullScreen,
+}
+
+% 自定义章节标题格式
+\usepackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\color{black}}
+  {\thesection.}
+  {1em}
+  {}
+\titleformat{\subsection}
+  {\normalsize\bfseries}
+  {\thesubsection}
+  {1em}
+  {}
+
+% 设置列表间距，使其更紧凑美观
+\setlist[itemize]{noitemsep, topsep=3pt, partopsep=0pt, parsep=3pt}
+\setlist[enumerate]{noitemsep, topsep=3pt, partopsep=0pt, parsep=3pt}
+
+% --- 文档信息 ---
+\title{\bfseries\Huge 大模型安全科研实习生线上面试准备指南}
+\author{Yixian Jiang}
+\date{\today}
+
+
+% --- 文档正文开始 ---
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{figure}[htbp]
+    \centering % 居中显示
+    \includegraphics[width=0.4\textwidth]{E:/Glasgow/Beihang/Beihang_University_Logosvg.png} % 插入图片，并设置宽度
+    \caption{BeihangUniversity} % 图注
+    \label{fig:example} % 标签，用于引用
+\end{figure}
+\begin{spacing}{1.3}
+
+你好！面对明天的线上面试，时间确实有些紧张，但我们可以进行高效、有针对性的准备。基于你提供的这份详尽的招募要求，我们可以非常准确地预测面试官（很可能就是刘祥龙教授或刘艾杉副教授团队的核心成员）会考察的方向。
+
+这是一份为你量身定制的面试准备指南，请仔细阅读。
+
+\hrule
+\vspace{1em}
+\clearpage
+\section{面试问题预测}
+
+面试的核心目的是检验你是否满足招募要求中提到的几点：\textbf{科研热情、数理与编程基础、专业知识深度、沟通与合作能力}。问题将围绕这些展开。
+
+\subsection{第一类：动机与热情 (考察你的学术理想与追求)}
+
+这类问题用来判断你是否真的对科研充满热情，以及你对团队的了解程度。
+\begin{itemize}
+    \item \textbf{“请你先做一个简单的自我介绍。”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 不要只复述简历。突出与“大模型安全”相关的课程、项目、竞赛经历，并明确表达你对科研的浓厚兴趣。
+        \end{itemize}
+    \item \textbf{“你为什么选择申请我们这个实习岗位？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 结合招募信息回答。表明你对团队研究方向（如对抗攻防、安全对齐、Agent安全等）的强烈兴趣。可以提及某位导师（刘祥龙教授或刘艾杉副教授）的某篇论文或研究成果让你印象深刻，显示你做过功课。
+        \end{itemize}
+    \item \textbf{“你对科研的理解是什么？你未来的职业规划或深造计划是怎样的？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 展现你对科研过程（从想法到论文发表）的向往和基本认识。招募明确面向有志于深造的学生，所以表达继续攻读硕/博士的意愿会是加分项。
+        \end{itemize}
+    \item \textbf{“你期望通过这段实习获得什么？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 回答应与“实习收获”部分相契合，例如：希望获得完整的科研历程训练、在顶级会议上发表论文的机会、以及与优秀导师和同行交流学习的环境。
+        \end{itemize}
+\end{itemize}
+
+\subsection{第二类：技术基础 (考察你的数理、编程和深度学习知识)}
+
+这是硬实力考察，也是面试的重点。
+\begin{itemize}
+    \item \textbf{“请简述一下你理解的Transformer模型，它的核心机制是什么？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 必须清晰解释\textbf{自注意力（Self-Attention）机制}，包括\texttt{Q, K, V}（Query, Key, Value）的概念、缩放点积注意力（Scaled Dot-Product Attention）的计算过程。这是LLM的基础，务必掌握。
+        \end{itemize}
+    \item \textbf{“你在深度学习项目中常用的编程语言和框架是什么？能谈谈你对它的理解吗？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 大概率是Python和PyTorch/TensorFlow。你需要展示你不仅会用，还理解其核心机制，例如PyTorch的动态图和自动求导（Autograd）。
+        \end{itemize}
+    \item \textbf{“能否谈谈你对优化器（如Adam, SGD）的理解？它们有什么区别？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 考察你的机器学习基础。解释SGD的动量（Momentum）和Adam的自适应学习率。
+        \end{itemize}
+    \item \textbf{“你的数学基础如何？线性代数、概率论、微积分在深度学习中分别扮演什么角色？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 这是对你“数理基础扎实”的直接考察。
+            \begin{itemize}
+                \item \textbf{线性代数：} 张量（Tensor）运算、权重矩阵。
+                \item \textbf{概率论：} 损失函数（如交叉熵）、模型分布。
+                \item \textbf{微积分：} 梯度下降、反向传播。
+            \end{itemize}
+        \end{itemize}
+\end{itemize}
+
+\subsection{第三类：专业领域知识 (考察你对大模型安全的理解)}
+
+这是决定你是否匹配该岗位的关键。问题会紧密围绕团队的研究方向。
+\begin{itemize}
+    \item \textbf{“你了解什么是大模型的对抗攻击吗？能举几个例子吗？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 这是核心方向。你需要知道\textbf{Jailbreaking（越狱）、Prompt Injection（提示词注入）、Token-level攻击（如FGSM, PGD在文本上的变种）}等概念。
+        \end{itemize}
+    \item \textbf{“既然有攻击，那么你了解哪些针对大模型的防御或‘安全对齐’（Safety Alignment）的方法？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 你需要了解\textbf{RLHF (Reinforcement Learning from Human Feedback)} 的基本思想，以及像\textbf{指令微调（Instruction Tuning）、红队测试（Red Teaming）}等常见的安全对齐技术。
+        \end{itemize}
+    \item \textbf{“你如何理解大模型的‘公平性’（Fairness）问题？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 解释模型可能存在的偏见（Bias），例如性别、种族歧视，并能提出一些检测或缓解偏见的基本思路。
+        \end{itemize}
+    \item \textbf{“对于‘大模型驱动的Agent’，你认为它会带来哪些新的安全和隐私风险？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 这是一个前沿问题。可以从Agent能够自主调用工具（API）、访问网络、长期记忆等方面展开，思考可能存在的风险，如恶意代码执行、数据泄露等。
+        \end{itemize}
+    \item \textbf{“你是否阅读过近期大模型安全领域的论文？哪一篇让你印象最深刻？”}
+        \begin{itemize}
+            \item[\textcolor{gray}{$\circ$}] \textbf{准备要点：} 这是展现你科研热情和主动性的绝佳机会。务必准备1-2篇相关论文（参考下一部分），并能清晰地阐述其核心思想、方法和你的见解。
+        \end{itemize}
+\end{itemize}
+
+\clearpage
+\section{重点论文与学习资料}
+
+时间紧迫，建议采用“先抓主干，再看细节”的策略。
+
+\subsection{必读的基石论文}
+\begin{enumerate}
+    \item \textbf{Transformer模型：\textit{Attention Is All You Need}} (Vaswani et al., 2017)
+        \begin{itemize}
+            \item[\textcolor{blue!60!black}{$\rhd$}] \textbf{学习重点：} 第3节的\textbf{Attention机制}，尤其是 Figure 2 的结构图。你不需要手写代码，但要能清晰地讲出数据流和计算过程。这是理解所有大模型的基础。
+        \end{itemize}
+    \item \textbf{对抗攻击思想：\textit{Explaining and Harnessing Adversarial Examples}} (Goodfellow et al., 2014)
+        \begin{itemize}
+            \item[\textcolor{blue!60!black}{$\rhd$}] \textbf{学习重点：} 理解\textbf{FGSM (Fast Gradient Sign Method)} 的核心思想，即通过计算损失函数关于输入的梯度来制造扰动。这是对抗攻防领域的开山之作，思想非常重要。
+        \end{itemize}
+\end{enumerate}
+
+\subsection{LLM安全方向核心论文}
+\begin{enumerate}
+    \item \textbf{LLM攻击（Jailbreaking）：\textit{Universal and Transferable Adversarial Attacks on Aligned Language Models}} (Zou et al., 2023)
+        \begin{itemize}
+            \item[\textcolor{blue!60!black}{$\rhd$}] \textbf{学习重点：} 了解如何通过\textbf{梯度优化}的方法找到能够“越狱”大多数模型的通用攻击性后缀（prompt suffix）。这篇文章影响力很大，是面试官很可能知道的。
+        \end{itemize}
+    \item \textbf{安全对齐（RLHF）：\textit{Training language models to follow instructions with human feedback}} (Ouyang et al., 2022 - InstructGPT论文)
+        \begin{itemize}
+            \item[\textcolor{blue!60!black}{$\rhd$}] \textbf{学习重点：} 理解RLHF的\textbf{三个步骤}：1. 监督微调（SFT）；2. 训练奖励模型（Reward Model）；3. 使用PPO算法进行强化学习微调。这是目前大模型安全对齐的主流技术范式。
+        \end{itemize}
+    \item \textbf{多模态安全：\textit{Adversarial Attacks on Multi-Modal Models: A Survey}}
+        \begin{itemize}
+            \item[\textcolor{blue!60!black}{$\rhd$}] \textbf{学习重点：} 如果时间有限，可以快速阅读综述的摘要和引言，了解多模态模型（如CLIP, LLaVA）面临的特有攻击方式，这与团队的“（多模态）大模型的攻防算法研究”方向直接相关。
+        \end{itemize}
+\end{enumerate}
+
+\textbf{如何快速学习：} 建议在Google Scholar上找到这些论文，先精读\textbf{摘要（Abstract）和引言（Introduction）}，然后看\textbf{方法（Methodology）}部分的图表和核心公式，最后读\textbf{结论（Conclusion）}。如果时间不够，看一些优质的线上解读视频或博客也是高效的方法。
+
+
+\section{需要掌握的技能}
+对照“招募要求”，快速检查和回顾以下技能：
+
+\begin{enumerate}
+    \item \textbf{编程能力}:
+        \begin{itemize}
+            \item \textbf{Python}：确保语法熟练。
+            \item \textbf{PyTorch/TensorFlow}：回顾一下如何定义一个简单的神经网络、如何计算损失、如何使用 \texttt{optimizer.step()} 进行参数更新。
+            \item \textbf{Hugging Face \texttt{transformers}库}：了解如何加载预训练模型（\texttt{AutoModel.from\_pretrained}）和分词器（\texttt{AutoTokenizer}），并进行一次简单的推理。这是做LLM研究必备的工具。
+        \end{itemize}
+    \item \textbf{数学基础}:
+        \begin{itemize}
+            \item 快速回顾一下\textbf{梯度的概念}，因为无论是模型训练（反向传播）还是对抗攻击（FGSM）都依赖于它。
+        \end{itemize}
+\end{enumerate}
+
+\vspace{2em}
+\hrule
+\vspace{1em}
+\begin{center}
+\large\bfseries
+祝你明天面试顺利！沉着冷静，展现出你的热情和扎实的基础，即使遇到不会的问题，也要表现出你的思考过程和学习能力。加油！
+\end{center}
+
+\end{spacing}
+
+\end{document}
+% --- 文档结束 ---

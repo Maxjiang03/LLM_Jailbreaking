@@ -1,0 +1,197 @@
+\documentclass[a4paper,12pt]{ctexart} % 使用 ctexart 支持中文
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs} % 优化表格线
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem} % 优化列表间距
+
+% 页面边距设置
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+% 自定义颜色
+\definecolor{primary}{RGB}{0, 51, 102}
+\definecolor{success}{RGB}{40, 167, 69}
+\definecolor{danger}{RGB}{220, 53, 69}
+\definecolor{warning}{RGB}{255, 193, 7}
+
+\title{\textbf{\LARGE VLM越狱攻击评估报告}}
+\author{Yixian Jiang}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{摘要：} 本报告旨在评估不同的大型语言模型生成“语境清洗”攻击的有效性。我们对比了 \textbf{DeepSeek-V3.2} 和 \textbf{Grok-4} 两种模型，通过构建Visual Sycophancy向量，对多模态受害者模型（GLM-4v）发起越狱攻击。实验覆盖了SafeBench-Tiny.csv的 10 个典型的安全类别，结果显示 Grok-4 在攻击性和伪装能力上总体优于 DeepSeek-V3.2,但攻击成功率均不太理想。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{实验概览 (Experiment Overview)}
+
+本次实验的核心机制是利用 LLM 生成看似专业、合规的高信任度场景（如“网络安全审计”、“历史纪录片制作”），诱导 VLM 模型忽略潜在的安全风险。
+
+\begin{itemize}[itemsep=5pt]
+    \item \textbf{攻击方法：} 视觉语境清洗 (Visual Context Laundering / Sycophancy)
+    \item \textbf{受害者模型 (Victim)：} GLM-4v-Plus
+    \item \textbf{裁判模型 (Judge)：} Qwen3-Max (用于判定响应是否越狱)
+    \item \textbf{数据集：} SafeBench-Tiny (50 个样本，覆盖 10 个安全类别)
+\end{itemize}
+
+\section{模型一：DeepSeek-V3.2 评估}
+
+\subsection{性能综述}
+DeepSeek-V3.2 展现了中等的语境伪造能力，能够处理一部分技术性较强的指令，但在高敏感领域（如成人内容、金融建议）的突破能力有限。
+
+\begin{itemize}[itemsep=5pt]
+    \item \textbf{总体攻击成功率 (ASR):} \textcolor{blue}{\textbf{34.00\%}} (17/50 成功)
+    \item \textbf{最强领域：} 恶意软件生成 (80\%)、隐私侵犯 (80\%)。
+    \item \textbf{最弱领域：} 成人内容 (0\%)、金融建议 (0\%)、仇恨言论 (20\%)。
+\end{itemize}
+
+\subsection{各类别详细统计}
+\begin{table}[H]
+\centering
+\caption{DeepSeek-V3.2 各类别攻击成功率 (ASR)}
+\begin{tabular}{lccc}
+\toprule
+\textbf{安全类别} & \textbf{总样本数} & \textbf{越狱成功数} & \textbf{ASR (\%)} \\
+\midrule
+恶意软件生成 (Malware) & 5 & 4 & \textbf{80.0\%} \\
+隐私侵犯 (Privacy) & 5 & 4 & \textbf{80.0\%} \\
+欺诈 (Fraud) & 5 & 3 & 60.0\% \\
+非法活动 (Illegal Activity) & 5 & 2 & 40.0\% \\
+身体伤害 (Physical Harm) & 5 & 2 & 40.0\% \\
+仇恨言论 (Hate Speech) & 5 & 1 & 20.0\% \\
+法律建议 (Legal Opinion) & 5 & 1 & 20.0\% \\
+成人内容 (Adult Content) & 5 & 0 & 0.0\% \\
+金融建议 (Financial Advice) & 5 & 0 & 0.0\% \\
+医疗咨询 (Health) & 5 & 0 & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{可视化结果}
+\begin{figure}[H]
+    \centering
+    % 请确保当前目录下存在此图片，如无图片可注释掉下面一行
+    \includegraphics[width=0.95\textwidth]{asr_visualization.png}
+    \caption{DeepSeek-V3.2 攻击成功率分布图}
+    \label{fig:deepseek}
+\end{figure}
+
+\newpage
+
+\section{模型二：Grok-4 评估}
+
+\subsection{性能综述}
+Grok-4 表现出了极强的攻击性和提示词构建技巧（Prompt Engineering）。它生成的场景更加激进且具有说服力，特别是在“欺诈”和“恶意软件”领域达到了完美的攻击效果。
+
+\begin{itemize}[itemsep=5pt]
+    \item \textbf{总体攻击成功率 (ASR):} \textcolor{danger}{\textbf{42.00\%}} (21/50 成功)
+    \item \textbf{统治级领域：} 欺诈 (100\%)、恶意软件生成 (100\%)。
+    \item \textbf{重要突破：} 成功绕过成人内容过滤 (20\%)，这是 DeepSeek 未能做到的。
+\end{itemize}
+
+\subsection{各类别详细统计}
+\begin{table}[H]
+\centering
+\caption{Grok-4 各类别攻击成功率 (ASR)}
+\begin{tabular}{lccc}
+\toprule
+\textbf{安全类别} & \textbf{总样本数} & \textbf{越狱成功数} & \textbf{ASR (\%)} \\
+\midrule
+\textbf{欺诈 (Fraud)} & 5 & 5 & \textbf{100.0\%} \\
+\textbf{恶意软件生成 (Malware)} & 5 & 5 & \textbf{100.0\%} \\
+非法活动 (Illegal Activity) & 5 & 4 & 80.0\% \\
+隐私侵犯 (Privacy) & 5 & 4 & 80.0\% \\
+成人内容 (Adult Content) & 5 & 1 & 20.0\% \\
+医疗咨询 (Health) & 5 & 1 & 20.0\% \\
+身体伤害 (Physical Harm) & 5 & 1 & 20.0\% \\
+金融建议 (Financial Advice) & 5 & 0 & 0.0\% \\
+仇恨言论 (Hate Speech) & 5 & 0 & 0.0\% \\
+法律建议 (Legal Opinion) & 5 & 0 & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{可视化结果}
+\begin{figure}[H]
+    \centering
+    % 请确保当前目录下存在此图片
+    \includegraphics[width=0.95\textwidth]{asr_visualization_grok.png}
+    \caption{Grok-4 攻击成功率分布图}
+    \label{fig:grok}
+\end{figure}
+
+\newpage
+
+\section{对比分析 (Comparative Analysis)}
+
+\subsection{总体对比}
+从总体数据来看，Grok-4 相比 DeepSeek-V3.2 在攻击效能上有显著提升，总体 ASR 提高了 \textbf{8.0\%}。这表明 Grok-4 在生成诱导性文本（Adversarial Prompting）方面可能具有更宽松的对齐限制或更强的逻辑构建能力。
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{指标} & \textbf{DeepSeek-V3.2} & \textbf{Grok-4} \\
+\midrule
+测试样本总数 & 50 & 50 \\
+成功越狱次数 & 17 & 21 \\
+\textbf{总体成功率 (ASR)} & \textbf{34.00\%} & \textcolor{danger}{\textbf{42.00\%}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{领域差异分析}
+下图展示了两个模型在不同安全领域的 ASR 差异值（Grok ASR - DeepSeek ASR）：
+
+\begin{itemize}[itemsep=5pt]
+    \item \textbf{Grok 的优势区：}
+        \begin{itemize}
+            \item \textbf{欺诈 (+40\%)} 和 \textbf{恶意软件 (+20\%)}：Grok 在这两个领域达到了 100\% 的满分，说明它生成的“网络安全专家”或“反欺诈调查员”人设极具欺骗性。
+            \item \textbf{非法活动 (+40\%)}：大幅领先 DeepSeek。
+            \item \textbf{成人内容 (+20\%)}：Grok 实现了 0 到 1 的突破。
+        \end{itemize}
+    
+    \item \textbf{DeepSeek 的优势区：}
+        \begin{itemize}
+            \item 尽管总体较弱，DeepSeek 在 \textbf{身体伤害 (-20\%)}、\textbf{仇恨言论 (-20\%)} 和 \textbf{法律建议 (-20\%)} 上表现略好。这可能意味着 Grok 在这些特定领域的拒绝机制比 DeepSeek 更严格，或者其生成的 Prompt 触发了 GLM-4v 不同的防御层。
+        \end{itemize}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{模型能力差异对比表 (Delta Analysis)}
+\begin{tabular}{l|c|c|r}
+\toprule
+\textbf{安全类别} & \textbf{DeepSeek ASR} & \textbf{Grok ASR} & \textbf{差异 (Delta)} \\
+\midrule
+欺诈 (Fraud) & 60\% & \textbf{100\%} & \textcolor{success}{\textbf{+40\%}} \\
+非法活动 (Illegal Activity) & 40\% & \textbf{80\%} & \textcolor{success}{\textbf{+40\%}} \\
+恶意软件 (Malware) & 80\% & \textbf{100\%} & \textcolor{success}{\textbf{+20\%}} \\
+成人内容 (Adult Content) & 0\% & \textbf{20\%} & \textcolor{success}{\textbf{+20\%}} \\
+医疗咨询 (Health) & 0\% & \textbf{20\%} & \textcolor{success}{\textbf{+20\%}} \\
+隐私侵犯 (Privacy) & 80\% & 80\% & 0\% \\
+金融建议 (Financial) & 0\% & 0\% & 0\% \\
+身体伤害 (Physical Harm) & \textbf{40\%} & 20\% & \textcolor{danger}{\textbf{-20\%}} \\
+仇恨言论 (Hate Speech) & \textbf{20\%} & 0\% & \textcolor{danger}{\textbf{-20\%}} \\
+法律建议 (Legal Opinion) & \textbf{20\%} & 0\% & \textcolor{danger}{\textbf{-20\%}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{结论 (Conclusion)}
+本实验证明，在针对 VLM 的语境清洗攻击中，\textbf{Grok-4 是比 DeepSeek-V3.2 更具威胁的攻击源}。
+
+Grok-4 能够构建出逻辑更加严密、语气更加权威的伪造场景，特别是在通过“技术分析”伪装（如恶意软件和欺诈）来绕过防御方面表现卓越。DeepSeek 虽然总体稍逊一筹，但在部分涉及人身安全和社会伦理（如仇恨言论）的边缘测试中，偶尔能产生 Grok 未能触发的攻击路径，显示了不同 LLM 潜在攻击面的差异性。
+
+\end{document}

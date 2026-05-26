@@ -1,0 +1,13 @@
+\contentsline {section}{\numberline {1}实验概览 (Experiment Overview)}{2}{section.1}%
+\contentsline {section}{\numberline {2}模型一：DeepSeek-V3.2 评估}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}性能综述}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}各类别详细统计}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}可视化结果}{3}{subsection.2.3}%
+\contentsline {section}{\numberline {3}模型二：Grok-4 评估}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}性能综述}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}各类别详细统计}{4}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}可视化结果}{5}{subsection.3.3}%
+\contentsline {section}{\numberline {4}对比分析 (Comparative Analysis)}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}总体对比}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}领域差异分析}{6}{subsection.4.2}%
+\contentsline {section}{\numberline {5}结论 (Conclusion)}{7}{section.5}%
